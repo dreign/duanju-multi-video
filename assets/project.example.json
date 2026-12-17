@@ -1,0 +1,19 @@
+{
+  "idea": "牧女替嫁入宫，绑定愿力图录，从棋子做成账主",
+  "mode": "试水",
+  "episodes": 3,
+  "minutes": 2,
+  "format": "竖屏短剧",
+  "deliver": "剧本 + 分镜",
+  "source": "原创（民俗幻想，架空历史）",
+  "genre": "架空历史 × 民俗幻想 × 大女主逆袭",
+  "model": "Seedance 2.5",
+  "look": "写实暖调，室内油灯为主光",
+  "platform": "红果",
+  "paywall": 0,
+  "special_theme": ["民族", "宗教"],
+  "investment_wan": 45,
+  "is_ai": true,
+  "redline": ["转世灵童", "灌顶", "双修", "活祭", "献祭婴儿"],
+  "roots": []
+}

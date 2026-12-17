@@ -1,0 +1,30 @@
+{
+  "title": "示例项目（故意缺项，演示 FAIL）",
+  "platform": "红果",
+  "episodes": 20,
+  "minutes_per_ep": 2.0,
+  "resolution": "1080x1920",
+  "aspect": "9:16",
+  "record_no": "",
+  "ai_ratio": 1.0,
+  "ai_label": {
+    "opening": false,
+    "cover": false,
+    "synopsis": false
+  },
+  "special_theme": ["民族", "宗教"],
+  "investment_wan": 45,
+  "is_ai": true,
+  "license_no": "",
+  "approval_no": "",
+  "program_no": "",
+  "pre_broadcast_review": false,
+  "paid": true,
+  "payment_terms": false,
+  "upload_by_user": false,
+  "rights": {
+    "script": "原创",
+    "music": "",
+    "footage": "自有生成"
+  }
+}

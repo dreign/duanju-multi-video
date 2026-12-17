@@ -21,7 +21,8 @@ python <skill目录>/scripts/selftest.py
 | --- | --- | --- |
 | 从零做一部剧、整季规划 | 全流程：第 0 步 → 执行单 → 八维 | 不要跳过参数锁直接写第一集 |
 | 某一集的剧本 / 续写 / 返修 | D4 单集（+ 双签 + `gate.py`） | 不要顺手改大纲和人物 |
-| 只让审、让体检 | D7 验证（`short-drama-review` + `screenwriter-skill` + `gate.py`） | 不要边审边改稿，只出问题单 |
+| 只让审、让体检 | 先 `checkup.py` 查齐备，再 D7 验证（`short-drama-review` + `screenwriter-skill` + `gate.py`） | 不要边审边改稿，只出问题单；东西缺着就别评语义 |
+| 问"这一集东西齐不齐" | `checkup.py`（硬缺 BLOCK / 软缺 WARN），再按缺项回对应维补 | 不要用"差不多了"代替清点 |
 | 只要分镜或投喂稿 | D5（`sd-decision-engine` → 分镜引擎 → `sd-feed-engine`） | 不要在分镜阶段改台词事实 |
 | 只要出图出视频 | D6，且只对已定稿分镜做 | 不要替用户确认付费批量 |
 | 问能不能上线、备案、AI 标识、规格、会不会被下架 | D7 上线闸（`compliance.py` + `references/compliance.md`） | 不要顺手改剧本，只出合规清单 |

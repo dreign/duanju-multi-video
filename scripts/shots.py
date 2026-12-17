@@ -71,6 +71,8 @@ def main():
     ap.add_argument("ledger")
     ap.add_argument("--budget", type=float, default=0.0, help="本批预算（元），0 表示不判")
     ap.add_argument("--min-hit", type=float, default=0.125, help="最低命中率，默认 1/8")
+    ap.add_argument("--max-tries", type=int, default=8,
+                    help="单镜最大尝试次数，默认 8；0 表示不判")
     ap.add_argument("--out", default="")
     ap.add_argument("--json", default="")
     args = ap.parse_args()
@@ -93,11 +95,16 @@ def main():
     low = [r for r in rows if r["尝试"] and r["命中率"] < args.min_hit]
     idle = [r for r in rows if r["尝试"] == 0]
     gap = [r for r in rows if r["尝试"] > 0 and r["可用"] == 0]
+    over = [r for r in rows if args.max_tries and r["尝试"] > args.max_tries]
 
     if not rows:
         fails.append("台账没有有效镜头行")
     if args.budget and total_cost > args.budget:
         fails.append(f"花费 {total_cost:.0f} 元超预算 {args.budget:.0f} 元")
+    if over:
+        fails.append(f"{len(over)} 个镜头超过单镜最大重试 {args.max_tries} 次："
+                     + "、".join(f"{r['镜号']}({r['尝试']})" for r in over[:8])
+                     + "；超限改剧本/机位，不加钱硬抽")
     if low:
         warns.append(f"{len(low)} 个镜头命中率低于 {args.min_hit:.1%}")
     if gap:
@@ -123,6 +130,8 @@ def main():
              + (f"（预算 {args.budget:.0f} 元，占用 {total_cost/args.budget:.0%}）" if args.budget else "") + " |")
     L.append(f"| 有效单条成本 | {unit:.1f} 元 |")
     L.append(f"| 废片占比 | {(1 - overall):.1%} |")
+    if args.max_tries:
+        L.append(f"| 单镜最大重试 | {args.max_tries} 次，超限 {len(over)} 镜 |")
     L.append("")
 
     if low:

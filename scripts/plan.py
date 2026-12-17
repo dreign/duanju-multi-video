@@ -218,6 +218,8 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--idea", default="（待填）一句话故事")
     ap.add_argument("--mode", default="试水", choices=list(MODES))
+    ap.add_argument("--dims", default="",
+                    help="自定义维度链，如 D1,D4,D7；给了就覆盖模式默认维度")
     ap.add_argument("--episodes", type=int, default=0)
     ap.add_argument("--minutes", type=float, default=2.0)
     ap.add_argument("--format", default="竖屏短剧")
@@ -246,6 +248,14 @@ def main():
     keep = set(MODES[mode]["dims"])
     if cfg.get("deliver") and "出片" in str(cfg.get("deliver")):
         keep.add("D6")
+    if str(cfg.get("dims") or "").strip():
+        want = {x.strip().upper() for x in str(cfg["dims"]).replace("，", ",").split(",") if x.strip()}
+        valid = {d["id"] for d in DIMS}
+        unknown = sorted(want - valid)
+        if unknown:
+            print("未知维度：%s（可用：%s）" % ("、".join(unknown), "、".join(sorted(valid))))
+            return 2
+        keep = want
 
     roots = cfg.get("roots") or DEFAULT_ROOTS
     have = inventory(roots)
@@ -266,7 +276,8 @@ def main():
     L = []
     L.append(f"# 执行单 · {cfg.get('idea')}")
     L.append("")
-    L.append(f"> 模式：**{mode}** · 生成日期：{date.today().isoformat()} · "
+    mode_label = ("自定义链 " + ",".join(sorted(keep))) if str(cfg.get("dims") or "").strip() else mode
+    L.append(f"> 模式：**{mode_label}** · 生成日期：{date.today().isoformat()} · "
              f"本机已登记 skill：{len(have)}（含非短剧）")
     L.append(f"> {MODES[mode]['note']}")
     L.append("")

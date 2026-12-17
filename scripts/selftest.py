@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 """多维短剧框架 · 自检
 
-验证八件事：
+验证九件事：
   1. SKILL.md 有合法前置元数据，name 与目录名一致，description 够长能触发
   2. references / scripts / assets 关键文件齐备
   3. plan.py 可执行，产出含"参数锁"与"复合总览"
@@ -10,7 +10,8 @@
   5. score.py 可执行，产出含"验收汇总"
   6. shots.py 可执行，产出含"抽卡核算"
   7. compliance.py 可执行，产出含"上线合规报告"
-  8. 五个脚本在**任意当前目录**下都能跑（不依赖 cwd）
+  8. checkup.py 可执行，产出核对报告
+  9. 六个脚本在**任意当前目录**下都能跑（不依赖 cwd）
 
 用法:
     python selftest.py
@@ -44,11 +45,14 @@ REQUIRED = [
     "references/verification-matrix.md",
     "references/recipes.md",
     "references/compliance.md",
+    "references/metrics.md",
+    "references/model-routing.md",
     "scripts/plan.py",
     "scripts/gate.py",
     "scripts/score.py",
     "scripts/shots.py",
     "scripts/compliance.py",
+    "scripts/checkup.py",
     "scripts/selftest.py",
     "assets/project.example.json",
     "assets/episode-template.md",
@@ -197,6 +201,15 @@ def main():
                                        "--json", str(tmp / "合规报告.json")], tmp)
         ok = p is not None and "已生成合规报告" in out and (tmp / "合规报告.json").exists()
         add("compliance.py 可执行", ok, "产出合规报告与 JSON（样例缺备案，判定 FAIL 属预期）"
+            if ok else (out.strip().splitlines() or ["无输出"])[-1][:80])
+
+        # 核对器：硬项缺失时退出码为 2，属正常工作状态，判断看产出文字
+        (tmp / "剧本").mkdir(exist_ok=True)
+        (tmp / "剧本" / "EP001-自检.md").write_text(SAMPLE_EP, encoding="utf-8")
+        p, out = run("checkup.py", [".", "--ep", "EP001",
+                                    "--out", str(tmp / "产出核对.md")], tmp)
+        ok = p is not None and (tmp / "产出核对.md").exists() and "产出核对" in (tmp / "产出核对.md").read_text(encoding="utf-8")
+        add("checkup.py 可执行", ok, "产出核对报告（空项目必然 BLOCK，属预期）"
             if ok else (out.strip().splitlines() or ["无输出"])[-1][:80])
 
     print(f"# 框架自检 · {ROOT.name}\n")

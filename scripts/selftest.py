@@ -22,6 +22,7 @@
 退出码: 0 全部通过; 1 有失败项
 """
 import argparse
+import json
 import re
 import subprocess
 import sys
@@ -51,6 +52,7 @@ REQUIRED = [
     "references/model-routing.md",
     "references/eval-matrix.md",
     "references/self-learning.md",
+    "references/subtitle-defense.md",
     "lessons/lessons.tsv",
     "scripts/plan.py",
     "scripts/gate.py",
@@ -59,6 +61,7 @@ REQUIRED = [
     "scripts/compliance.py",
     "scripts/checkup.py",
     "scripts/lessons.py",
+    "scripts/subcheck.py",
     "scripts/selftest.py",
     "assets/project.example.json",
     "assets/episode-template.md",
@@ -236,6 +239,20 @@ def main():
         ok = p is not None and p.returncode == 0 and "问题 0" in out
         add("lessons.py 可执行", ok, (out.strip().splitlines() or ["无输出"])[-1][:80]
             if not ok else "经验库格式自检通过（四条入库判据、七字段、五域）")
+
+        # 字幕结构体检：四条硬错（E1 标签后挂描述 / E2 标签外引号 / E3 文字类词 / E4 未闭合）必须逐条判出
+        bad_json = tmp / "自检-分镜.json"
+        bad_json.write_text(json.dumps({"shots": [
+            {"id": "S01", "action": "Close-up. <d>[Chinese] 我刹住了。</d> 她看着他。"},
+            {"id": "S02", "action": "He says “跪好” and turns away."},
+            {"id": "S03", "action": "A wall with screen text printed on it."},
+            {"id": "S04", "action": "He looks up. <d>[Chinese] 走。"},
+        ]}, ensure_ascii=False), encoding="utf-8")
+        p, out = run("subcheck.py", ["lint", str(bad_json)], tmp)
+        codes = {c for c in ("E1", "E2", "E3", "E4") if f"[{c}]" in out}
+        ok = p is not None and p.returncode == 1 and len(codes) == 4
+        add("subcheck.py 结构体检", ok, "四个反例分别判出 E1/E2/E3/E4，硬错退出码 1"
+            if ok else f"只判出 {sorted(codes) or '无'}")
 
         # 自学习必须真的接进 SKILL.md，否则机制是摆设
         body = (ROOT / "SKILL.md").read_text(encoding="utf-8")

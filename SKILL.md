@@ -220,6 +220,7 @@ python scripts/lessons.py check                 # 缺字段/重复/超长/含绝
 - **踩过的坑先查库**：动提示词、换引擎、调队列之前跑 `lessons.py list --domain prompt|asset|pipeline`，已入库的修法直接抄进执行单；已知问题重新试错等于每轮重交学费。
 - **修好的坑要入库，但要有验证方式**：同一现象第 2 次出现且修法已复跑通过，七字段 `lessons.py add` 入库；没有可复跑验证方式的猜测一律不入库。
 - **验收报告带经验行**：每集验收报告末尾一行 `本次新增经验：L-00xx（或无）`，没有这一行视为没收口。
+- **台词不出字幕要按四层做**：结构层（台词只进 `<d>`、`</d>` 后直接结束）→ 提示词层（末尾固定短句 + 造型段 no writing）→ 检测层（裁底部 20% 抽帧 OCR，≥2 汉字成句才判）→ 兜底层（台词改 TTS 后期贴）。只加一句 no subtitles 不算做过，细则见 `references/subtitle-defense.md`。
 - 唯一真相源是落盘文件，不是对话记忆；下游读文件，不读"上次说的"。
 
 ## 常见失败
@@ -256,9 +257,11 @@ python scripts/lessons.py check                 # 缺字段/重复/超长/含绝
 | `references/eval-matrix.md` | 评价与取舍：十维质量量表（100 分）、五档锚点、七个过拟合标签、盲评纪律、多稿 bench 五步、取优补短与熔断、短板回填路由、技能选型七维 |
 | `references/model-routing.md` | 模型选型路由：视频模型分工与适用镜型、资产/配音/口型/剪辑工具、选型决策顺序、常见错配 |
 | `references/self-learning.md` | 自学习机制：四条入库判据、七字段条目、三层晋级、五个域、入库纪律、与验收的挂接 |
+| `references/subtitle-defense.md` | H3 台词字幕四层防御：结构层（`<d>` 后直接结束 + E1–E4 机检）、提示词层（固定尾串与 no writing）、检测层（裁底部 20% + OCR 判据）、兜底层（改 TTS），附失效分支表 |
 | `lessons/lessons.tsv` | 经验库数据（脚本读写，勿手改） |
 | `lessons/经验库.md` | 经验库可读版，每次写库自动重生成 |
 | `scripts/lessons.py` | 经验库：`add` / `list` / `hit` / `promote` / `rules` / `stats` / `check` / `export` |
+| `scripts/subcheck.py` | 字幕两道防线：`lint`（分镜 E1–E4 结构体检，硬错退出码 1）/ `tiles`（裁底部 20% + 抽帧拼网格供 OCR） |
 | `scripts/plan.py` | 生成执行单（按模式或 `--dims` 自定义维度链裁剪、判类、写转化集、检查 skill 可用性） |
 | `scripts/gate.py` | 机检：形态判定（`--form`）、字数/场景/断点/五拍/断点类型/红线/锚点、钩子类型轮换、转化集（`--paywall`）、账本数字清单 |
 | `scripts/shots.py` | 抽卡台账核算：命中率、废片成本、有效单条成本、单镜最大重试（`--max-tries`）、低命中回退清单 |

@@ -28,7 +28,10 @@ SCENE = re.compile(
     r"^[ \t]*(?:【?[ \t]*场景[ \t]*[0-9一二三四五六七八九十]*|内景|外景|INT\.|EXT\.|[0-9]{1,2}[ \t]*[、.][ \t]*场)",
     re.M | re.I,
 )
-CARD = re.compile(r"卡点[ \t]*[：:][ \t]*(是|有|真)")
+# 强卡点：单集断点上；两集一单元写法里"卡点：上"同样是硬断点
+CARD = re.compile(r"卡点[ \t]*[：:][ \t]*(是|有|真|上)")
+# 闭合点：两集一单元的下集收口，不算硬断点，单独计
+CARD_DOWN = re.compile(r"卡点[ \t]*[：:][ \t]*(下|闭合|收口)")
 # 断点类型学：身份 / 情感 / 认知，三选一，连续三集同类型视为套路化
 HOOK_TYPE = re.compile(r"(?:钩子|钉子|断点|卡点)[ \t]*[·・:：\-—|｜]?[ \t]*(身份|情感|认知)")
 # 单集五拍标记：【拍1】…【拍5】或 [拍3] 或 拍2｜
@@ -355,6 +358,7 @@ def analyse(num, body, cfg):
         "断点类型": hook_type,
         "拍号": beats,
         "卡点": bool(CARD.search(body_no_title)),
+        "闭合点": bool(CARD_DOWN.search(body_no_title)),
         "旁白开场": bool(narration_open),
         "红线命中": hits,
         "禁用词命中": forbids,
@@ -431,6 +435,7 @@ def main():
 
     card = [r for r in reports if r.get("卡点")]
     card_ratio = len(card) / len(reports)
+    close = [r for r in reports if r.get("闭合点")]
 
     print(f"# 闸门报告\n")
     print(f"实测集数 **{len(reports)}**" + (f" / 目标 {args.episodes}" if args.episodes else ""))
@@ -477,9 +482,11 @@ def main():
         print(f"- 形态分布：母本小说 {nv} 集 / 剧本 {len(reports) - nv} 集"
               + ("（小说体按 700—1700 字、台词 8%—30% 口径判，不判场景与动作）" if nv else ""))
     if len(reports) >= 10:
-        print(f"- 卡点集占比：{card_ratio:.0%}（目标 8%—20%）")
+        print(f"- 强卡点集占比：{card_ratio:.0%}（目标 8%—20%；两集一单元制下按单元计，每单元 1 个）")
     else:
-        print(f"- 卡点集占比：{card_ratio:.0%}（样本 {len(reports)} 集，<10 集仅供参考）")
+        print(f"- 强卡点集占比：{card_ratio:.0%}（样本 {len(reports)} 集，<10 集仅供参考）")
+    if close:
+        print(f"- 闭合集：{len(close)} 集（卡点：下，单元下集收口，不计入硬断点）")
     print(f"- 结论：{'不通过' if fail_eps or gaps else '通过'}")
 
     # --- 钩子类型轮换：连续三集同一类型 = 观众能预判，等于没钩子 ---

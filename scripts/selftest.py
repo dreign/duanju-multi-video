@@ -2,16 +2,18 @@
 # -*- coding: utf-8 -*-
 """多维短剧框架 · 自检
 
-验证九件事：
+验证十一件事：
   1. SKILL.md 有合法前置元数据，name 与目录名一致，description 够长能触发
-  2. references / scripts / assets 关键文件齐备
+  2. references / scripts / assets / lessons 关键文件齐备
   3. plan.py 可执行，产出含"参数锁"与"复合总览"
   4. gate.py 可执行，产出含"闸门报告"
   5. score.py 可执行，产出含"验收汇总"
   6. shots.py 可执行，产出含"抽卡核算"
   7. compliance.py 可执行，产出含"上线合规报告"
   8. checkup.py 可执行，产出核对报告
-  9. 六个脚本在**任意当前目录**下都能跑（不依赖 cwd）
+  9. lessons.py 可执行，经验库格式自检通过且可检索
+ 10. 自学习机制已接线（SKILL.md 有自学习节 + 文件索引登记）
+ 11. 八个脚本在**任意当前目录**下都能跑（不依赖 cwd）
 
 用法:
     python selftest.py
@@ -48,12 +50,15 @@ REQUIRED = [
     "references/metrics.md",
     "references/model-routing.md",
     "references/eval-matrix.md",
+    "references/self-learning.md",
+    "lessons/lessons.tsv",
     "scripts/plan.py",
     "scripts/gate.py",
     "scripts/score.py",
     "scripts/shots.py",
     "scripts/compliance.py",
     "scripts/checkup.py",
+    "scripts/lessons.py",
     "scripts/selftest.py",
     "assets/project.example.json",
     "assets/episode-template.md",
@@ -225,6 +230,19 @@ def main():
         ok = p is not None and (tmp / "产出核对.md").exists() and "产出核对" in (tmp / "产出核对.md").read_text(encoding="utf-8")
         add("checkup.py 可执行", ok, "产出核对报告（空项目必然 BLOCK，属预期）"
             if ok else (out.strip().splitlines() or ["无输出"])[-1][:80])
+
+        # 经验库：格式自检退出码 0，且能列条目
+        p, out = run("lessons.py", ["check"], tmp)
+        ok = p is not None and p.returncode == 0 and "问题 0" in out
+        add("lessons.py 可执行", ok, (out.strip().splitlines() or ["无输出"])[-1][:80]
+            if not ok else "经验库格式自检通过（四条入库判据、七字段、五域）")
+
+        # 自学习必须真的接进 SKILL.md，否则机制是摆设
+        body = (ROOT / "SKILL.md").read_text(encoding="utf-8")
+        ok = ("## 第 5 步：自学习" in body and "lessons.py" in body
+              and "references/self-learning.md" in body)
+        add("自学习已接线", ok, "SKILL.md 有自学习节、脚本入口与索引"
+            if ok else "SKILL.md 缺少自学习章节、lessons.py 入口或文件索引")
 
     print(f"# 框架自检 · {ROOT.name}\n")
     print(f"路径：{ROOT}")

@@ -178,9 +178,10 @@ def cmd_tiles(a):
         print("没有可处理的 mp4", file=sys.stderr)
         return 2
     total = 0
+    single = not os.path.isdir(a.video)
     for v in videos:
         tag = os.path.splitext(os.path.basename(v))[0]
-        outdir = os.path.join(a.out, tag)
+        outdir = a.out if single else os.path.join(a.out, tag)
         dur, files = make_tiles(v, outdir, a.fps)
         total += len(files)
         print(f"{tag}  {dur:.1f}s  tiles={len(files)}  -> {outdir}")

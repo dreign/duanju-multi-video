@@ -2,7 +2,7 @@
 
 给 AI agent 用的短剧 / 漫剧创作总控 skill。八维拆分、多 skill 复合、双签验证，剧本与评分都能机检。
 
-- 版本：v2.5（2026-12-17，移植产出核对器、量化基线、模型路由、隐式标识与自定义维度链）
+- 版本：v2.6（2026-12-18，补评价与取舍层：十维盲评量表、多稿择优、技能选型）
 - 依赖：Python 3.9+，只用标准库，不联网、不调模型、不产生费用
 - 许可：自用，无第三方代码
 
@@ -84,7 +84,7 @@ skill 目录整体放进任一 skill 根即可，例如：
 python scripts/selftest.py
 ```
 
-8 项全 PASS 才算装好。
+11 项全 PASS 才算装好。
 
 **多处安装的同步纪律**：本机有两份——豆包系统读 `.user_skills\duanju-multi-video`（主副本），其他 agent 读 `~\.agents\skills\duanju-multi-video`（副本）。改动只在主副本做，改完整目录覆盖副本，再各跑一次 `selftest.py`。两份内容不一致时，以主副本为准。
 
@@ -150,19 +150,22 @@ duanju-multi-video/
 │   ├── recipes.md           八条意图→链路配方
 │   ├── compliance.md        上线合规包：2026 新规三级分类与证照、凡播必审、AI 标识（显式+隐式）、六大红线、宗教民族题材写法、样片送审、分账判断、上线 15 项
 │   ├── metrics.md           量化基线：节奏、抽卡重试、一致性、止损线、三级人工审核
-│   └── model-routing.md     模型选型路由：视频模型分工、资产/配音/剪辑工具、决策顺序、常见错配
+│   ├── model-routing.md     模型选型路由：视频模型分工、资产/配音/剪辑工具、决策顺序、常见错配
+│   └── eval-matrix.md       评价与取舍：十维质量量表、五档锚点、七个过拟合标签、盲评纪律、bench 五步、取优补短与熔断、回填路由、选型七维
 ├── scripts/
 │   ├── plan.py              生成执行单（按模式或 --dims 自定义链裁剪维度，判类与转化集，检查 skill 可用性）
 │   ├── gate.py              剧本机检：字数/场景/断点/五拍/断点类型/红线/账本，含 --paywall 转化集
-│   ├── score.py             多 skill 评分合并：双签、极差、仲裁
+│   ├── score.py             三模式：sign 双签合并 / bench 多稿择优 / pick 技能选型
 │   ├── shots.py             抽卡台账核算：命中率、废片成本、有效单条成本、单镜最大重试
 │   ├── compliance.py        上线合规机检：判类、证照、备案、AI 标识、规格、授权、付费明示、红线词
 │   ├── checkup.py           产出核对：按八维产出契约查齐备，硬缺 BLOCK / 软缺 WARN
-│   └── selftest.py          自检：元数据、文件、六脚本可执行、不依赖 cwd
+│   └── selftest.py          自检 11 项：元数据、文件齐备、各脚本可执行（含 bench/pick）、不依赖 cwd
 └── assets/
     ├── project.example.json     项目配置样例（七项锁 + 判类三件 + 转化集）
     ├── episode-template.md      单集模板（五拍 + 钩子类型）
     ├── score.example.json       双签打分样例（含 PASS/返修/仲裁/单签四态）
+    ├── bench.example.json       多稿择优样例（三稿 × 十维）
+    ├── pick.example.json        技能选型样例（三套仓库 × 七维）
     ├── 返修单.md                返修单标准格式
     ├── 抽卡台账.csv             抽卡台账表头与样例行
     └── compliance.example.json  合规配置样例（故意缺项，演示判类与 FAIL）
@@ -187,7 +190,7 @@ duanju-multi-video/
 - 改抽卡阈值：`shots.py --min-hit`（默认 1/8）、`--max-tries`（默认 8，0 关闭）、`--budget`；口径写在 `references/metrics.md` 第二节。
 - 只跑部分维度或换顺序：`plan.py --dims D1,D4,D7`（覆盖模式默认链，未知维度直接报错）；完整链仍由 `MODES` 决定。
 - 改模型选型：只改 `references/model-routing.md`，不要在八维表里写死模型名。
-- 变更记录：v2.5 从同类矩阵型 skill 挑补空白，只搬六件、不换骨架——①`scripts/checkup.py` 产出核对器（按八维 `out` 契约查本集齐备，硬缺 BLOCK 退出码 2、软缺 WARN，D0/生产台账/抽卡台账/验收/合规为软项）；②`references/metrics.md` 量化基线（节奏指标、抽卡与重试、一致性阈值、止损与健康线、指标↔脚本对应表）；③`references/model-routing.md` 模型选型路由（哪类镜型交给哪个模型、常见错配、对 H3 产线的结论）；④`compliance.py` 增 AI 隐式标识提醒（`ai_label.metadata`，WARN 级，不与显式三处混判）；⑤`gates.md` 增 L1/L2/L3 三层验证与五道闸映射及硬软分级原则；⑥`plan.py` 增 `--dims` 自定义维度链（给了就覆盖模式默认，未知维度报错退出）。配套：`shots.py` 增 `--max-tries`（默认 8，超限判 FAIL 并点名镜头）、D6 增单镜重试上限与模型分工两项、`selftest.py` 扩到 9 项 25 文件。v2.4 引入商业侧三件（都来自市面方案与开源流水线的对照调研）——①入口两句话硬测（一句话卖点 / 金手指一句话可演示），落在 `gates.md` 闸一与 `dimensions.md` D1；②单集五拍（钩子 3% / 立注 30% / 转折 25% / 升级 25% / 卡点 12%）写进 `assets/episode-template.md` 与 `craft-rules.md` 第十一节，`gate.py` 数拍号覆盖；③钩子类型学（身份 / 情感 / 认知）与 `--paywall` 转化集检查，连续三集同型自动告警；④反派三条（欠揍不该死 / 冲突私人化 / 每集取物）与"设计图先行"进 D3；⑤合规升级到 2026-09-01 新规：`compliance.py` 增 `classify()` 判类（特殊题材一律一类，真人 100/300 万、AI 30/80 万分档），新增许可证 / 批准文件 / 节目编号 / 凡播必审 / 付费明示五项判定，`compliance.md` 重写为"先判类再谈证"并补宗教民族题材三条写法，清单扩到 15 项；⑥`plan.py` 增 `--paywall / --special-theme / --investment-wan / --ai`，执行单参数锁直接打印类别与转化集。v2.3 补生产层度量与上线层合规——新增 `shots.py`（抽卡命中率、废片成本、有效单条成本、低命中回退清单）与 `compliance.py`（备案、AI 标识、规格、授权链、六大红线词扫描）；新增 `references/compliance.md`（备案与 AI 标识、六大红线与改法、样片送审、分账判断、上线 12 项清单）；闸四拆为 4a 样片闸 / 4b 全片闸，新增闸五上线闸，`plan.py` 增 `--platform` 与样片节奏；D6 增抽卡台账三项检查、D7 增上线合规五项；`selftest.py` 扩到 8 项。v2.2 借鉴 `drama-multiskill-studio`，补写审隔离与四类验证矩阵（`verification-matrix.md`）、八条意图配方（`recipes.md`）、返修单模板（`assets/返修单.md`）；`gate.py` 增形态闸 `--form`（小说/剧本双口径）、心象进出锚点（剧本形态）、账本数字清单；阈值收紧为台词行 60%—78%、单集 400—900 字、场景 ≤4、单句 ≤20、整句 ≤42。v2.1 重写 `description` 为五类触发场景（立项 / 写改 / 体检 / 出片 / 编排）并加"不适用"边界，新增"触发与路由"分流表与触发词速查。v2.0 由六维扩到八维（增 D0 采风、D6 视听生产，原 D6 拆为 D7 验证），引入六算子与双签仲裁，新增 `score.py`、`selftest.py`。
+- 变更记录：v2.6 补"评价与取舍"层——此前只有双签合并（同一稿两人打分），没有跨稿比较与选型依据。①新增 `references/eval-matrix.md`：十维质量量表（Q1 钩子与回报 15 / Q2 因果与代价 15 / Q3 人物与关系 12 / Q4 台词与动作 15 / Q5 可拍性 10 / Q6 节奏与留存 10 / Q7 题面保真 8 / Q8 题材适配 8 / Q9 台词投喂度 4 / Q10 连戏与锚定 3），五档分数锚点，七个过拟合标签（模板钩子 / 虚假选择 / 假死线 / 方便巧合 / 功能人物 / 机械展示 / 注水台词），盲评七条纪律（A/B 匿名、换位评两次、异源打分、固定 3 replicate、留 holdout、先给分后比较），bench 五步，取优补短与熔断规则，短板回填路由表，选型七维；②`score.py` 扩为三模式：`--mode sign`（原双签，向后兼容）、`--mode bench`（多稿同维对照 → 加权总分 / 过拟合扣分 / 短板 / 逐维取优的融合收益 / TIE 判定）、`--mode pick`（技能与工具选型，输出"哪个阶段用哪个"）；③新增 `assets/bench.example.json`（三稿 × 十维）与 `assets/pick.example.json`（三套仓库 × 七维）；④`selftest.py` 扩到 11 项，把 bench / pick 纳入自检。核心口径：补短优先于取优，某维低于该维 50% 直接回工序维，同一维连续 2 轮补不上即熔断换主笔；融合收益 <3 分不融合，拼接风险大于收益。v2.5 从同类矩阵型 skill 挑补空白，只搬六件、不换骨架——①`scripts/checkup.py` 产出核对器（按八维 `out` 契约查本集齐备，硬缺 BLOCK 退出码 2、软缺 WARN，D0/生产台账/抽卡台账/验收/合规为软项）；②`references/metrics.md` 量化基线（节奏指标、抽卡与重试、一致性阈值、止损与健康线、指标↔脚本对应表）；③`references/model-routing.md` 模型选型路由（哪类镜型交给哪个模型、常见错配、对 H3 产线的结论）；④`compliance.py` 增 AI 隐式标识提醒（`ai_label.metadata`，WARN 级，不与显式三处混判）；⑤`gates.md` 增 L1/L2/L3 三层验证与五道闸映射及硬软分级原则；⑥`plan.py` 增 `--dims` 自定义维度链（给了就覆盖模式默认，未知维度报错退出）。配套：`shots.py` 增 `--max-tries`（默认 8，超限判 FAIL 并点名镜头）、D6 增单镜重试上限与模型分工两项、`selftest.py` 扩到 9 项 25 文件。v2.4 引入商业侧三件（都来自市面方案与开源流水线的对照调研）——①入口两句话硬测（一句话卖点 / 金手指一句话可演示），落在 `gates.md` 闸一与 `dimensions.md` D1；②单集五拍（钩子 3% / 立注 30% / 转折 25% / 升级 25% / 卡点 12%）写进 `assets/episode-template.md` 与 `craft-rules.md` 第十一节，`gate.py` 数拍号覆盖；③钩子类型学（身份 / 情感 / 认知）与 `--paywall` 转化集检查，连续三集同型自动告警；④反派三条（欠揍不该死 / 冲突私人化 / 每集取物）与"设计图先行"进 D3；⑤合规升级到 2026-09-01 新规：`compliance.py` 增 `classify()` 判类（特殊题材一律一类，真人 100/300 万、AI 30/80 万分档），新增许可证 / 批准文件 / 节目编号 / 凡播必审 / 付费明示五项判定，`compliance.md` 重写为"先判类再谈证"并补宗教民族题材三条写法，清单扩到 15 项；⑥`plan.py` 增 `--paywall / --special-theme / --investment-wan / --ai`，执行单参数锁直接打印类别与转化集。v2.3 补生产层度量与上线层合规——新增 `shots.py`（抽卡命中率、废片成本、有效单条成本、低命中回退清单）与 `compliance.py`（备案、AI 标识、规格、授权链、六大红线词扫描）；新增 `references/compliance.md`（备案与 AI 标识、六大红线与改法、样片送审、分账判断、上线 12 项清单）；闸四拆为 4a 样片闸 / 4b 全片闸，新增闸五上线闸，`plan.py` 增 `--platform` 与样片节奏；D6 增抽卡台账三项检查、D7 增上线合规五项；`selftest.py` 扩到 8 项。v2.2 借鉴 `drama-multiskill-studio`，补写审隔离与四类验证矩阵（`verification-matrix.md`）、八条意图配方（`recipes.md`）、返修单模板（`assets/返修单.md`）；`gate.py` 增形态闸 `--form`（小说/剧本双口径）、心象进出锚点（剧本形态）、账本数字清单；阈值收紧为台词行 60%—78%、单集 400—900 字、场景 ≤4、单句 ≤20、整句 ≤42。v2.1 重写 `description` 为五类触发场景（立项 / 写改 / 体检 / 出片 / 编排）并加"不适用"边界，新增"触发与路由"分流表与触发词速查。v2.0 由六维扩到八维（增 D0 采风、D6 视听生产，原 D6 拆为 D7 验证），引入六算子与双签仲裁，新增 `score.py`、`selftest.py`。
 
 ## 边界
 

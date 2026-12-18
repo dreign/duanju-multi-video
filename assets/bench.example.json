@@ -1,0 +1,70 @@
+{
+  "题面": "三途 EP001 单集剧本（105—115 秒 / 26 镜 / 9:16）",
+  "候选项": [
+    {
+      "名": "A-short-drama-write",
+      "来源": "short-drama-write",
+      "分": {
+        "hook_payoff": 12,
+        "causality": 11,
+        "character": 9,
+        "dialogue_action": 11,
+        "visual_drama": 8,
+        "pacing": 7,
+        "fidelity": 7,
+        "genre_fit": 6,
+        "delivery": 3,
+        "continuity": 2
+      },
+      "过拟合": [],
+      "证据": {
+        "hook_payoff": "开场三秒只给一只悬在雾里的手，不解释，先给反常",
+        "causality": "老太太讹人先垫两百，收据落名字，代价可数",
+        "delivery": "单句最长 22 字，超一线"
+      }
+    },
+    {
+      "名": "B-sd-script-engine",
+      "来源": "sd-script-engine",
+      "分": {
+        "hook_payoff": 13,
+        "causality": 13,
+        "character": 10,
+        "dialogue_action": 10,
+        "visual_drama": 7,
+        "pacing": 9,
+        "fidelity": 8,
+        "genre_fit": 6,
+        "delivery": 4,
+        "continuity": 2
+      },
+      "过拟合": [],
+      "证据": {
+        "hook_payoff": "五拍齐全，卡点落在最后一镜的耳朵变红",
+        "pacing": "两分钟三翻，转折落在四成与七成",
+        "dialogue_action": "三处台词仍在复述画面"
+      }
+    },
+    {
+      "名": "C-融合稿",
+      "来源": "A 的开场 + B 的中段",
+      "分": {
+        "hook_payoff": 13,
+        "causality": 12,
+        "character": 10,
+        "dialogue_action": 12,
+        "visual_drama": 8,
+        "pacing": 8,
+        "fidelity": 7,
+        "genre_fit": 6,
+        "delivery": 3,
+        "continuity": 3
+      },
+      "过拟合": ["padding_dialogue"],
+      "证据": {
+        "dialogue_action": "争辩段改成三问三答，每句都在逼对方表态",
+        "padding_dialogue": "19 号镜「不是。我垫了两百。」前补了「你听我说」四字凑密度"
+      }
+    }
+  ]
+}

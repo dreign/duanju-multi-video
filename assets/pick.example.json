@@ -1,0 +1,57 @@
+{
+  "题面": "三套短剧技能组：shuohao-skills / zenstory-ai drama-skills / manju-laoli",
+  "候选项": [
+    {
+      "名": "shuohao-skills",
+      "来源": "novel-art / characters / outline / script / staging / storyboard + character-refs",
+      "分": {
+        "coverage": 15,
+        "contract": 12,
+        "judgeable": 13,
+        "composable": 13,
+        "anti_drift": 13,
+        "cost": 7,
+        "maintain": 8
+      },
+      "证据": {
+        "judgeable": "每个技能带 mjs 脚本与 selftest，产出可机检",
+        "coverage": "六维覆盖小说到分镜，缺打戏与投喂层"
+      }
+    },
+    {
+      "名": "zenstory-ai drama-skills",
+      "来源": "short-drama 系列 12 技能 + evaluations 盲评体系",
+      "分": {
+        "coverage": 20,
+        "contract": 14,
+        "judgeable": 15,
+        "composable": 14,
+        "anti_drift": 12,
+        "cost": 6,
+        "maintain": 9
+      },
+      "证据": {
+        "judgeable": "自带 8 维 100 分量表、过拟合标签、盲评 prompt 与语料",
+        "coverage": "立项到成片全链路，含剪辑与审查"
+      }
+    },
+    {
+      "名": "manju-laoli",
+      "来源": "short-drama-director 总控 + sd-*-engine 十个子引擎",
+      "分": {
+        "coverage": 18,
+        "contract": 13,
+        "judgeable": 11,
+        "composable": 15,
+        "anti_drift": 15,
+        "cost": 5,
+        "maintain": 7
+      },
+      "证据": {
+        "anti_drift": "素材形态 M0/M1/M2 + 资产编号 + 素材接线单，锚定最硬",
+        "composable": "四层纵深，引擎之间输入输出成契约",
+        "judgeable": "有闸门但缺 rubric 化量表"
+      }
+    }
+  ]
+}

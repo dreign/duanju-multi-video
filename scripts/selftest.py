@@ -47,6 +47,7 @@ REQUIRED = [
     "references/compliance.md",
     "references/metrics.md",
     "references/model-routing.md",
+    "references/eval-matrix.md",
     "scripts/plan.py",
     "scripts/gate.py",
     "scripts/score.py",
@@ -57,6 +58,8 @@ REQUIRED = [
     "assets/project.example.json",
     "assets/episode-template.md",
     "assets/score.example.json",
+    "assets/bench.example.json",
+    "assets/pick.example.json",
     "assets/返修单.md",
     "assets/抽卡台账.csv",
     "assets/compliance.example.json",
@@ -187,6 +190,17 @@ def main():
                                   "--json", str(tmp / "验收汇总.json")], tmp)
         ok = p is not None and "验收汇总" in out and (tmp / "验收汇总.json").exists()
         add("score.py 可执行", ok, "产出汇总与 JSON"
+            if ok else (out.strip().splitlines() or ["无输出"])[-1][:80])
+
+        p, out = run("score.py", ["--mode", "bench", "--bench", str(ROOT / "assets" / "bench.example.json"),
+                                  "--json", str(tmp / "择优报告.json")], tmp)
+        ok = p is not None and "择优报告" in out and "短板" in out and (tmp / "择优报告.json").exists()
+        add("score.py bench 可执行", ok, "产出逐维对照、总分、短板与融合方案"
+            if ok else (out.strip().splitlines() or ["无输出"])[-1][:80])
+
+        p, out = run("score.py", ["--mode", "pick", "--bench", str(ROOT / "assets" / "pick.example.json")], tmp)
+        ok = p is not None and "选型报告" in out and "推荐组合" in out
+        add("score.py pick 可执行", ok, "产出能力七维对照与组合建议"
             if ok else (out.strip().splitlines() or ["无输出"])[-1][:80])
 
         p, out = run("shots.py", [str(ROOT / "assets" / "抽卡台账.csv"),
